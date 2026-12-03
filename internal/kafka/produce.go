@@ -113,6 +113,9 @@ func (c *Client) producer() (*kgo.Client, error) {
 			kgo.DisableIdempotentWrite(),
 			kgo.RequiredAcks(kgo.AllISRAcks()),
 			kgo.ProducerLinger(0),
+			// Single UI sends gain nothing from compression, and franz-go's
+			// default (snappy) breaks consumers without a codec (e.g. KafkaJS).
+			kgo.ProducerBatchCompression(kgo.NoCompression()),
 		)
 		c.prod, c.prodErr = kgo.NewClient(opts...)
 	})
